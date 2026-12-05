@@ -1,4 +1,17 @@
 {
- "updated": 1796404723,
- "alerts": []
+ "updated": 1796429043,
+ "alerts": [
+  {
+   "slug": "east-london",
+   "name": "East London",
+   "province": "Eastern Cape",
+   "lat": -33.02,
+   "lon": 27.91,
+   "level": "Very high",
+   "title": "East London: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over East London from about 02:04 (forecast estimate). Gusts to 86 km/h. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1796429043,
+   "until": 1796436000
+  }
+ ]
 }
