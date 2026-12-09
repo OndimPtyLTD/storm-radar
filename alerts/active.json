@@ -1,4 +1,17 @@
 {
- "updated": 1796455613,
- "alerts": []
+ "updated": 1796776727,
+ "alerts": [
+  {
+   "slug": "port-shepstone",
+   "name": "Port Shepstone",
+   "province": "KwaZulu-Natal",
+   "lat": -30.74,
+   "lon": 30.45,
+   "level": "Very high",
+   "title": "Port Shepstone: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Port Shepstone from about 04:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1796776727,
+   "until": 1796785200
+  }
+ ]
 }
