@@ -1,4 +1,17 @@
 {
- "updated": 1797332263,
- "alerts": []
+ "updated": 1797502995,
+ "alerts": [
+  {
+   "slug": "komani",
+   "name": "Komani",
+   "province": "Eastern Cape",
+   "lat": -31.9,
+   "lon": 26.88,
+   "level": "Very high",
+   "title": "Komani: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Komani from about 14:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797502995,
+   "until": 1797512400
+  }
+ ]
 }
