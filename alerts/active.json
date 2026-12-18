@@ -1,4 +1,77 @@
 {
- "updated": 1797541226,
- "alerts": []
+ "updated": 1797596411,
+ "alerts": [
+  {
+   "slug": "mthatha",
+   "name": "Mthatha",
+   "province": "Eastern Cape",
+   "lat": -31.59,
+   "lon": 28.78,
+   "level": "Extreme",
+   "title": "Mthatha: Extreme thunderstorm risk within 2 hours",
+   "body": "Extreme thunderstorm risk over Mthatha from about 16:00 (forecast estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797596411,
+   "until": 1797606000
+  },
+  {
+   "slug": "komani",
+   "name": "Komani",
+   "province": "Eastern Cape",
+   "lat": -31.9,
+   "lon": 26.88,
+   "level": "Extreme",
+   "title": "Komani: Extreme thunderstorm risk within 2 hours",
+   "body": "Extreme thunderstorm risk over Komani from about 15:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797596411,
+   "until": 1797606000
+  },
+  {
+   "slug": "de-aar",
+   "name": "De Aar",
+   "province": "Northern Cape",
+   "lat": -30.65,
+   "lon": 24.01,
+   "level": "Very high",
+   "title": "De Aar: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over De Aar from about 14:20 (forecast estimate). Gusts to 78 km/h. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797596411,
+   "until": 1797600011
+  },
+  {
+   "slug": "mbombela",
+   "name": "Mbombela",
+   "province": "Mpumalanga",
+   "lat": -25.47,
+   "lon": 30.97,
+   "level": "Very high",
+   "title": "Mbombela: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Mbombela from about 15:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797596411,
+   "until": 1797602400
+  },
+  {
+   "slug": "ermelo",
+   "name": "Ermelo",
+   "province": "Mpumalanga",
+   "lat": -26.53,
+   "lon": 29.98,
+   "level": "Very high",
+   "title": "Ermelo: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Ermelo from about 15:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797596411,
+   "until": 1797602400
+  },
+  {
+   "slug": "klerksdorp",
+   "name": "Klerksdorp",
+   "province": "North West",
+   "lat": -26.85,
+   "lon": 26.67,
+   "level": "Very high",
+   "title": "Klerksdorp: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Klerksdorp from about 14:20 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797596411,
+   "until": 1797600011
+  }
+ ]
 }
