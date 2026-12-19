@@ -1,17 +1,41 @@
 {
- "updated": 1797681121,
+ "updated": 1797698924,
  "alerts": [
+  {
+   "slug": "durban",
+   "name": "Durban",
+   "province": "KwaZulu-Natal",
+   "lat": -29.86,
+   "lon": 31.03,
+   "level": "Very high",
+   "title": "Durban: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Durban from about 18:48 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797698924,
+   "until": 1797703200
+  },
   {
    "slug": "pietermaritzburg",
    "name": "Pietermaritzburg",
    "province": "KwaZulu-Natal",
    "lat": -29.6,
    "lon": 30.38,
-   "level": "Very high",
-   "title": "Pietermaritzburg: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Pietermaritzburg from about 15:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797681121,
-   "until": 1797688800
+   "level": "Extreme",
+   "title": "Pietermaritzburg: Extreme thunderstorm risk within 2 hours",
+   "body": "Extreme thunderstorm risk over Pietermaritzburg from about 18:48 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797698924,
+   "until": 1797702524
+  },
+  {
+   "slug": "richards-bay",
+   "name": "Richards Bay",
+   "province": "KwaZulu-Natal",
+   "lat": -28.78,
+   "lon": 32.04,
+   "level": "Extreme",
+   "title": "Richards Bay: Extreme thunderstorm risk within 2 hours",
+   "body": "Extreme thunderstorm risk over Richards Bay from about 19:00 (forecast estimate). Hail possible, gusts to 65 km/h. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797698924,
+   "until": 1797706800
   },
   {
    "slug": "mthatha",
@@ -19,23 +43,11 @@
    "province": "Eastern Cape",
    "lat": -31.59,
    "lon": 28.78,
-   "level": "Extreme",
-   "title": "Mthatha: Extreme thunderstorm risk within 2 hours",
-   "body": "Extreme thunderstorm risk over Mthatha from about 14:00 (forecast estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797681121,
-   "until": 1797685200
-  },
-  {
-   "slug": "komani",
-   "name": "Komani",
-   "province": "Eastern Cape",
-   "lat": -31.9,
-   "lon": 26.88,
-   "level": "Extreme",
-   "title": "Komani: Extreme thunderstorm risk within 2 hours",
-   "body": "Extreme thunderstorm risk over Komani from about 13:52 (forecast estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797681121,
-   "until": 1797685200
+   "level": "Very high",
+   "title": "Mthatha: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Mthatha from about 18:48 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797698924,
+   "until": 1797702524
   }
  ]
 }
