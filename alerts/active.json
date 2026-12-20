@@ -1,5 +1,5 @@
 {
- "updated": 1797779371,
+ "updated": 1797795045,
  "alerts": [
   {
    "slug": "pietermaritzburg",
@@ -7,47 +7,11 @@
    "province": "KwaZulu-Natal",
    "lat": -29.6,
    "lon": 30.38,
-   "level": "Extreme",
-   "title": "Pietermaritzburg: Extreme thunderstorm risk within 2 hours",
-   "body": "Extreme thunderstorm risk over Pietermaritzburg from about 17:09 (forecast estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797779371,
-   "until": 1797789600
-  },
-  {
-   "slug": "newcastle",
-   "name": "Newcastle",
-   "province": "KwaZulu-Natal",
-   "lat": -27.76,
-   "lon": 29.93,
    "level": "Very high",
-   "title": "Newcastle: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Newcastle from about 17:09 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797779371,
-   "until": 1797789600
-  },
-  {
-   "slug": "mbombela",
-   "name": "Mbombela",
-   "province": "Mpumalanga",
-   "lat": -25.47,
-   "lon": 30.97,
-   "level": "Extreme",
-   "title": "Mbombela: Extreme thunderstorm risk within 2 hours",
-   "body": "Extreme thunderstorm risk over Mbombela from about 18:00 (forecast estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797779371,
-   "until": 1797786000
-  },
-  {
-   "slug": "ermelo",
-   "name": "Ermelo",
-   "province": "Mpumalanga",
-   "lat": -26.53,
-   "lon": 29.98,
-   "level": "Very high",
-   "title": "Ermelo: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Ermelo from about 17:09 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797779371,
-   "until": 1797782971
+   "title": "Pietermaritzburg: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Pietermaritzburg from about 22:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797795045,
+   "until": 1797804000
   }
  ]
 }
