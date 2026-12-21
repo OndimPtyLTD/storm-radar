@@ -1,18 +1,6 @@
 {
- "updated": 1797842324,
+ "updated": 1797878763,
  "alerts": [
-  {
-   "slug": "polokwane",
-   "name": "Polokwane",
-   "province": "Limpopo",
-   "lat": -23.9,
-   "lon": 29.45,
-   "level": "Very high",
-   "title": "Polokwane: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Polokwane from about 12:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797842324,
-   "until": 1797850800
-  },
   {
    "slug": "mbombela",
    "name": "Mbombela",
@@ -21,9 +9,9 @@
    "lon": 30.97,
    "level": "Very high",
    "title": "Mbombela: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Mbombela from about 11:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797842324,
-   "until": 1797850800
+   "body": "Very high thunderstorm risk over Mbombela from about 21:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797878763,
+   "until": 1797886800
   },
   {
    "slug": "ermelo",
@@ -33,9 +21,9 @@
    "lon": 29.98,
    "level": "Very high",
    "title": "Ermelo: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Ermelo from about 11:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797842324,
-   "until": 1797850800
+   "body": "Very high thunderstorm risk over Ermelo from about 21:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1797878763,
+   "until": 1797886800
   }
  ]
 }
