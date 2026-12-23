@@ -1,53 +1,65 @@
 {
- "updated": 1797989877,
+ "updated": 1798014840,
  "alerts": [
   {
-   "slug": "durban",
-   "name": "Durban",
+   "slug": "richards-bay",
+   "name": "Richards Bay",
    "province": "KwaZulu-Natal",
-   "lat": -29.86,
-   "lon": 31.03,
-   "level": "Very high",
-   "title": "Durban: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Durban from about 05:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797989877,
-   "until": 1797998400
+   "lat": -28.78,
+   "lon": 32.04,
+   "level": "Extreme",
+   "title": "Richards Bay: Extreme thunderstorm risk within 2 hours",
+   "body": "Extreme thunderstorm risk over Richards Bay from about 11:00 (forecast estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798014840,
+   "until": 1798023600
   },
   {
-   "slug": "pietermaritzburg",
-   "name": "Pietermaritzburg",
-   "province": "KwaZulu-Natal",
-   "lat": -29.6,
-   "lon": 30.38,
+   "slug": "polokwane",
+   "name": "Polokwane",
+   "province": "Limpopo",
+   "lat": -23.9,
+   "lon": 29.45,
    "level": "Very high",
-   "title": "Pietermaritzburg: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Pietermaritzburg from about 05:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797989877,
-   "until": 1797998400
+   "title": "Polokwane: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Polokwane from about 12:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798014840,
+   "until": 1798023600
   },
   {
-   "slug": "port-shepstone",
-   "name": "Port Shepstone",
-   "province": "KwaZulu-Natal",
-   "lat": -30.74,
-   "lon": 30.45,
+   "slug": "mbombela",
+   "name": "Mbombela",
+   "province": "Mpumalanga",
+   "lat": -25.47,
+   "lon": 30.97,
    "level": "Very high",
-   "title": "Port Shepstone: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Port Shepstone from about 03:37 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797989877,
-   "until": 1797993477
+   "title": "Mbombela: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Mbombela from about 12:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798014840,
+   "until": 1798023600
   },
   {
-   "slug": "east-london",
-   "name": "East London",
-   "province": "Eastern Cape",
-   "lat": -33.02,
-   "lon": 27.91,
+   "slug": "emalahleni",
+   "name": "Emalahleni",
+   "province": "Mpumalanga",
+   "lat": -25.87,
+   "lon": 29.23,
    "level": "Very high",
-   "title": "East London: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over East London from about 04:00 (forecast estimate). Gusts to 70 km/h. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1797989877,
-   "until": 1797994800
+   "title": "Emalahleni: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Emalahleni from about 12:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798014840,
+   "until": 1798023600
+  },
+  {
+   "slug": "ermelo",
+   "name": "Ermelo",
+   "province": "Mpumalanga",
+   "lat": -26.53,
+   "lon": 29.98,
+   "level": "Very high",
+   "title": "Ermelo: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Ermelo from about 12:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798014840,
+   "until": 1798023600
   }
  ]
 }
