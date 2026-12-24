@@ -1,4 +1,17 @@
 {
- "updated": 1798060203,
- "alerts": []
+ "updated": 1798076704,
+ "alerts": [
+  {
+   "slug": "lephalale",
+   "name": "Lephalale",
+   "province": "Limpopo",
+   "lat": -23.68,
+   "lon": 27.7,
+   "level": "Very high",
+   "title": "Lephalale: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Lephalale from about 03:45 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798076704,
+   "until": 1798080304
+  }
+ ]
 }
