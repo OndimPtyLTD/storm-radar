@@ -1,4 +1,17 @@
 {
- "updated": 1798418925,
- "alerts": []
+ "updated": 1798444440,
+ "alerts": [
+  {
+   "slug": "vryburg",
+   "name": "Vryburg",
+   "province": "North West",
+   "lat": -26.96,
+   "lon": 24.73,
+   "level": "Very high",
+   "title": "Vryburg: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Vryburg from about 11:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798444440,
+   "until": 1798452000
+  }
+ ]
 }
