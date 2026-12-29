@@ -1,29 +1,4 @@
 {
- "updated": 1798538077,
- "alerts": [
-  {
-   "slug": "vereeniging",
-   "name": "Vereeniging",
-   "province": "Gauteng",
-   "lat": -26.67,
-   "lon": 27.93,
-   "level": "Very high",
-   "title": "Vereeniging: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Vereeniging from about 13:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798538077,
-   "until": 1798545600
-  },
-  {
-   "slug": "komani",
-   "name": "Komani",
-   "province": "Eastern Cape",
-   "lat": -31.9,
-   "lon": 26.88,
-   "level": "Very high",
-   "title": "Komani: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk over Komani from about 13:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798538077,
-   "until": 1798545600
-  }
- ]
+ "updated": 1798566511,
+ "alerts": []
 }
