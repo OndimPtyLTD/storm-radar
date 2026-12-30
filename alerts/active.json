@@ -1,4 +1,17 @@
 {
- "updated": 1798566511,
- "alerts": []
+ "updated": 1798630818,
+ "alerts": [
+  {
+   "slug": "newcastle",
+   "name": "Newcastle",
+   "province": "KwaZulu-Natal",
+   "lat": -27.76,
+   "lon": 29.93,
+   "level": "Very high",
+   "title": "Newcastle: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk over Newcastle from about 15:00 (forecast estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798630818,
+   "until": 1798639200
+  }
+ ]
 }
