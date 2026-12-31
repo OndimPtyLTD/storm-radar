@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require("playwright-core"),http=require("http"),fs=require("fs");
 const server=http.createServer((req,res)=>{
  const name=req.url.split('?')[0].slice(1)||'index.html';
- if(!['index.html','hybrid.js','storm.js','towns.json','alerts/active.json'].includes(name))return res.writeHead(404).end();
+ if(!['index.html','hybrid.js','sat-motion.js','storm.js','towns.json','alerts/active.json'].includes(name))return res.writeHead(404).end();
  res.setHeader('Content-Type',name.endsWith('js')?'application/javascript':name.endsWith('html')?'text/html':'application/json');
  res.end(fs.readFileSync(name));
 });
@@ -40,15 +40,40 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth&&document.querySelector('.panel').scrollWidth<=document.querySelector('.panel').clientWidth));
  await p.selectOption('#feedChoice','satellite');
  await waitFeed('satellite');
+ await p.waitForFunction(()=>document.querySelector('#satResult').textContent&&!document.querySelector('#satResult').textContent.includes('Comparing'),null,{timeout:30000});
+ console.log('Satellite motion',await p.locator('#satResult').innerText());
+ assert.ok(await p.locator('#satTrack').isChecked());
  await p.waitForFunction(()=>document.querySelector('.leaflet-image-layer')?.naturalWidth===768);
  await p.selectOption('#feedChoice','cloud');
  await waitFeed('cloud');
+ assert.equal(await p.locator('#satTrack').isVisible(),false);
  await p.selectOption('#feedChoice','forecast');
  await waitFeed('forecast');
  assert.equal(await p.locator('.leaflet-image-layer').count(),0);
  await p.selectOption('#feedChoice','auto');
  await p.locator('[data-mode=forecast]:visible').first().click({timeout:5000});
  }
+ // A direct approach at Queensburgh, using the same projected image grid.
+ const stamp=Math.floor(Date.now()/900000)*900-900;
+ const iso=new Date(stamp*1000).toISOString();
+ const origin=require('../sat-motion').locate({lat:-29.87,lon:30.89});
+ const satRoute='**/geoserver/wms*',maskRoute='**/coverage/**';
+ await p.route(maskRoute,route=>route.abort());
+ await p.route(satRoute,route=>{
+   const time=new URL(route.request().url()).searchParams.get('time');
+   if(!time)return route.fulfill({contentType:'application/xml',body:'<WMS><Layer><Name>msg_fes:h60b</Name><Dimension name="time" default="'+iso+'"/></Layer></WMS>'});
+   const back=(stamp-Date.parse(time)/1000)/900;
+   const img=new PNG({width:768,height:680});
+   for(let j=-2;j<=2;j++) for(let k=-2;k<=2;k++)
+     img.data.writeUInt32BE(0x2170aaff,4*((Math.round(origin.y)+j)*768+Math.round(origin.x)-21-5*back+k));
+   return route.fulfill({contentType:'image/png',body:PNG.sync.write(img)});
+ });
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.locator('[data-mode=radar]:visible').first().click();
+ await p.waitForFunction(()=>document.querySelector('#satResult').textContent.includes('Possible arrival'));
+ assert.ok(await p.locator('.leaflet-overlay-pane path').count()>=4);
+ console.log('Synthetic satellite ETA passed',await p.locator('#satResult').textContent());
+ await p.unroute(satRoute);await p.unroute(maskRoute);
  // Replace only the three analysis tiles with synthetic moving pixels.
  const mask=new PNG({width:256,height:256});
  await p.route('**/coverage/**',route=>route.fulfill({contentType:'image/png',body:PNG.sync.write(mask)}));
