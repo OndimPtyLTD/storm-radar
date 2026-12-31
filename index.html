@@ -228,6 +228,10 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
 #radarBits .foot{font-size:12px;margin-top:6px}
 #feed[data-source="satellite"]::after{content:"";display:inline-block;margin-left:7px;width:42px;height:8px;border-radius:6px;background:linear-gradient(90deg,#fffec2,#60ceca,#13478b)}
 #slider[hidden],#play[hidden]{display:none}
+.satRow{border-left:3px solid;padding:5px 9px;margin:7px 0;background:var(--bg);border-radius:5px;line-height:1.45}
+#satTools{margin-top:10px;font-size:14px}
+#satResult small{display:block;color:var(--muted);line-height:1.4}
+@media(max-width:700px){.panel:not(.open) .satRow~.satRow{display:none}}
 </style>
 <script data-goatcounter="https://thunderwatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -352,6 +356,10 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
     </div>
     <p class="foot" id="radarNote"></p>
     <p class="foot" id="satCredit" hidden>© EUMETSAT · H SAF / Meteosat via <a href="https://view.eumetsat.int/">EUMETView</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <div id="satTools" hidden>
+      <label><input type="checkbox" id="satTrack" checked> Track satellite rain near me</label>
+      <div class="agree" id="satResult" aria-live="polite"></div>
+    </div>
     <div id="radarTools" hidden>
     <div class="radarkey"></div>
     <div class="radarkeylab"><span>Light rain</span><span>Heavy rain</span><span>Hail possible</span></div>
@@ -386,7 +394,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
       <h3>South Africa view and alerts</h3>
       <p>The South Africa view checks about 150 points roughly 110 km apart across the country, and the free storm alerts use the same grid every 30 minutes for 33 towns in all nine provinces. Because the grid is coarse, alerts describe the area around a town, not a single street. To limit false alarms, alerts go out only for Extreme risk, or Very high risk where a model also forecasts thunder.</p>
       <h3>Radar</h3>
-      <p>Auto checks local RainViewer coverage, then tries satellite rain estimates, infrared clouds and finally the model rain forecast. Satellite images cover southern Africa and can lag by up to 75 minutes. Tracking requires radar. Coverage over South Africa has gaps, and an empty area on the radar is not proof of dry weather.</p>
+      <p>Auto checks local RainViewer coverage, then tries satellite rain estimates, infrared clouds and finally the model rain forecast. Satellite images cover southern Africa and can lag by up to 75 minutes. Radar tracks echoes. Satellite tracking uses three rain estimates and cannot identify lightning or confirm a thunderstorm. Coverage over South Africa has gaps, and an empty area on the radar is not proof of dry weather.</p>
       <h3>Limitations</h3>
       <p>Thunderstorms are small and fast-changing, and global models cannot place them exactly. Treat Thunderwatch as an early read, and use official warnings for decisions about safety.</p>
     </section>
@@ -408,7 +416,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
     </section>
 
     <section data-page="privacy" hidden>
-      <p>The radar view checks RainViewer coverage using your selected coordinates rounded to three decimal places. Satellite imagery uses a fixed regional map. Turning on echo tracking requests three recent RainViewer images centred on your selected coordinates rounded to three decimal places. The browser analyses them locally.</p>
+      <p>Satellite rain tracking requests two additional regional images while enabled. The radar view checks RainViewer coverage using your selected coordinates rounded to three decimal places. Satellite imagery uses a fixed regional map. Turning on echo tracking requests three recent RainViewer images centred on your selected coordinates rounded to three decimal places. The browser analyses them locally.</p>
       <p>Thunderwatch has no accounts, sets no cookies and does not sell or share personal information.</p>
       <h3>Location</h3>
       <p>If you tap the location button, your browser asks permission first. Your approximate coordinates are then sent to the weather services listed under Data sources to fetch your forecast. Thunderwatch does not store them. Place names you type are sent to Open-Meteo’s place search.</p>
@@ -494,7 +502,8 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="hybrid.js"></script>
+<script src="hybrid.js?v=motion1"></script>
+<script src="sat-motion.js"></script>
 <script src="storm.js"></script>
 <script>
 (() => {
@@ -1084,7 +1093,81 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
   $('tracking').onchange=scan;
   let cycle=0, source='', overlay=null, objectURL='', observedAt=0;
   const radarState=state.radar;
+  let satFrames=null, satJob=0;
+  const satBox=$('satResult');
+  function drawSatellite(){
+    tracks.clearLayers();
+    satBox.replaceChildren();
+    if(source!=='satellite'||!$('satTrack').checked||!satFrames) return;
+    const c=state.center,latest=satFrames[2].time, now=Date.now()/1000;
+    const list=SatMotion.analyse(satFrames,c,now);
+    if(!list){
+      satBox.textContent='Frames are too old, repeated or incomplete. No reliable motion estimate.';
+      return;
+    }
+    const point=([x,y])=>[c.lat+y/111.2,c.lon+x/(111.2*Math.cos(c.lat*Math.PI/180))];
+    const until=fmt(latest+5400);
+    if(!list.length){
+      satBox.textContent='No consistent rain track near this location. Storms could still form or change direction.';
+      return;
+    }
+    for(const [i,p] of list.entries()){
+      const color=p.window||p.already?'#cd431c':'#176598';
+      const start=point([p.x,p.y]), current=point(p.position(p.now));
+      const row=document.createElement('div');
+      row.className='satRow';
+      row.style.borderLeftColor=color;
+      const title=document.createElement('strong');
+      title.textContent=(i+1)+' · '+p.status;
+      row.append(title);
+      if(p.window){
+        const eta=document.createElement('div');
+        eta.textContent='Possible arrival '+p.window.map(m=>fmt(latest+m*60)).join('–')+
+          (p.window[1]===90?' (projection limit)':'');
+        row.append(eta);
+      }
+      const details=document.createElement('div');
+      const moving=p.speed>=10;
+      const pos=moving?p.position(p.now):[p.x,p.y];
+      details.textContent='Centre ~'+Math.round(Math.hypot(...pos))+' km '+compass((Math.atan2(pos[0],pos[1])*180/Math.PI+360)%360)+
+        (moving?' now · moving '+compass(p.bearing)+' at ~'+Math.round(p.speed)+' km/h':' in latest image · no arrival estimate');
+      row.append(details);
+      satBox.append(row);
+      if(moving){
+        const side=(h,sign)=>{const [x,y]=p.position(h),w=sign*p.width(h)/p.speed;return point([x+w*p.v,y-w*p.u])};
+        L.polygon([side(p.now,-1),side(p.end,-1),side(p.end,1),side(p.now,1)],{color,fillOpacity:.11,weight:1,interactive:false}).addTo(tracks);
+        L.polyline([start,current],{color,weight:2,dashArray:'2 6',interactive:false}).addTo(tracks);
+        L.polyline([current,point(p.position(p.end))],{color,weight:3,dashArray:'8 5',interactive:false}).addTo(tracks);
+      }
+      L.circleMarker(moving?current:start,{radius:8,weight:2,color,fillOpacity:.9})
+        .bindTooltip(String(i+1),{permanent:true,direction:'top'}).addTo(tracks);
+    }
+    const note=document.createElement('small');
+    note.textContent='Low confidence through '+until+'. Dots trace estimated movement since the image. Dashes show future motion. Shading is approximate. Other rain may be untracked.';
+    satBox.append(note);
+  }
+  async function satelliteScan(){
+    const job=++satJob;
+    tracks.clearLayers();satBox.replaceChildren();
+    if(source!=='satellite'||!$('satTrack').checked) return;
+    if(Date.now()/1000-observedAt>=3600){
+      satBox.textContent='Image at least an hour old. Tracking paused until a newer frame arrives.';
+      return;
+    }
+    if(satFrames){drawSatellite();return}
+    satBox.textContent='Comparing three satellite rain images…';
+    try{
+      const group=await Promise.all([30,15,0].map(m=>Hybrid.satellite(state.center,false,m,observedAt)));
+      if(job!==satJob) return;
+      satFrames=group;
+      drawSatellite();
+    }catch{
+      if(job===satJob) satBox.textContent='Earlier satellite images unavailable. Cannot estimate motion.';
+    }
+  }
+  $('satTrack').onchange=satelliteScan;
   function hideRadar(){
+    satJob++;satFrames=null;satBox.replaceChildren();$('satTools').hidden=true;
     cycle++; scanId++; tracks.clearLayers(); $('tracks').replaceChildren();
     radarState.layers.forEach(ly=>ly.remove());
     radarState.layers=[]; radarState.frames=[];
@@ -1100,6 +1183,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
     $('feed').dataset.source=kind;
     $('radarNote').textContent=note;
     $('radarTools').hidden=kind!=='radar';
+    $('satTools').hidden=kind!=='satellite';
     $('satCredit').hidden=!['satellite','cloud'].includes(kind);
     $('slider').disabled=$('play').disabled=kind!=='radar';
     $('slider').hidden=$('play').hidden=kind!=='radar';
@@ -1162,7 +1246,8 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
           displaySource(cloud?'cloud':'satellite',cloud?'Satellite · infrared clouds':'Satellite · estimated rain',
             reason+(cloud?'Brighter areas generally show colder cloud tops. Clouds do not confirm rain.':
             'Pale yellow to deep blue shows increasing estimated rain. Blank areas may lack data.')+
-            ' Radar tracking is off. Storms remain possible.',sat.time);
+            ' Satellite rain does not confirm thunderstorms or lightning.',sat.time);
+          if(!cloud) satelliteScan();
           return;
         }catch{
           if(!active()) return;
@@ -1187,6 +1272,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
     if(state.mode!=='radar'||document.hidden) return;
     stamp();
     const age=Date.now()/1000-observedAt;
+    if(source==='satellite'&&satFrames) drawSatellite();
     if((source==='radar'&&age>1200)||(['cloud','satellite'].includes(source)&&age>4500)
        ||(source==='forecast'&&age>=1800)) refreshHybrid();
   }

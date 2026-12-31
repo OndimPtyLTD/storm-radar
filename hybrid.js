@@ -1,4 +1,4 @@
-// Only the radar adapter can feed Storm.track. Satellite pixels remain imagery.
+// Keep radar reflectivity separate from satellite rain estimates.
 const Hybrid = (() => {
   const wms='https://view.eumetsat.int/geoserver/wms?';
   const memory=new Map();
@@ -64,12 +64,12 @@ const Hybrid = (() => {
       return times;
     });
   }
-  async function satellite(c,cloud=false){
+  async function satellite(c,cloud=false,minutesBack=0,anchor){
     const bounds=L.latLngBounds([[-37,14],[-20,36]]);
     if(!bounds.contains([c.lat,c.lon])) throw Error('Outside satellite region');
     const layer=cloud?'msg_fes:ir108':'msg_fes:h60b';
-    const time=(await catalogue())[layer], age=Date.now()/1000-time;
-    if(!Number.isFinite(age)||age<0||age>4500) throw Error('No fresh satellite image');
+    const time=(anchor??(await catalogue())[layer])-minutesBack*60, age=Date.now()/1000-time;
+    if(!Number.isFinite(age)||age<0||age>4500+minutesBack*60) throw Error('No fresh satellite image');
     const project=p=>L.CRS.EPSG3857.project(p);
     const a=project(bounds.getSouthWest()),b=project(bounds.getNorthEast());
     const url=wms+new URLSearchParams({service:'WMS',version:'1.1.1',request:'GetMap',
@@ -77,7 +77,7 @@ const Hybrid = (() => {
       width:768,height:680,format:'image/png',transparent:'true',time:new Date(time*1000).toISOString()});
     const {blob,pixels}=await image(url,900000,768,680);
     if(!pixels.some((v,i)=>i%4===3&&v>0)) throw Error('Empty satellite image');
-    return {time,bounds,blob,cloud};
+    return {time,bounds,blob,cloud,pixels};
   }
   return {radar,satellite};
 })();
