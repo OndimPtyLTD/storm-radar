@@ -1,0 +1,25 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const {track,detect,hazards}=require('./storm');
+const cell=(x,y=0,peak=40)=>({x,y,r:3,peak});
+const run=(a,b,c)=>track([a,b,c].map((cells,i)=>({cells,time:i*600})));
+const line=(x,y=0,v=10)=>run([cell(x-2*v,y)],[cell(x-v,y)],[cell(x,y)]).tracks[0];
+test('eastbound approach',()=>assert.equal(line(-30).bearing,90));
+test('closest approach',()=>assert.equal(line(-30).closest,.5));
+test('window covers closest pass',()=>{const [a,b]=line(-30).window;assert.ok(a<30&&b>30)});
+test('departing',()=>assert.equal(line(20).window,null));
+test('cross-track miss',()=>assert.equal(line(-30,40).window,null));
+test('stationary',()=>assert.match(line(20,0,0).status,/stationary/));
+test('bad cadence',()=>assert.equal(track([0,1,2].map(time=>({time,cells:[]}))),null));
+test('split',()=>assert.match(run([],[cell(0)],[cell(-10),cell(10)]).tracks[0].status,/split/));
+test('merge',()=>assert.match(run([],[cell(-10),cell(10)],[cell(0)]).tracks[0].status,/merge/));
+test('lost',()=>assert.equal(run([],[cell(1)],[]).lost,1));
+test('change',()=>assert.equal(run([cell(-40)],[cell(-30)],[cell(-20,0,50)]).tracks[0].trend,'strengthening'));
+test('reject reversal',()=>assert.equal(run([cell(-40)],[cell(-30)],[cell(-40)]).tracks[0].window,undefined));
+test('transparent',()=>assert.deepEqual(detect(Buffer.alloc(256*256*4),1),[]));
+test('palette and connectivity',()=>{
+ const buf=Buffer.alloc(256*256*4);
+ for(let i=0;i<8;i++) buf.writeUInt32BE(0xffaa00ff,4*(2560+10+i));
+ assert.equal(detect(buf,1)[0].peak,40);
+});
+test('unknown hazards',()=>assert.ok(hazards({},0,null,null).summary.every(x=>x.includes('unknown'))));
+test('strong cap',()=>assert.match(hazards({convective_inhibition:[-200]},0,null,null).summary[0],/inhibited/));
