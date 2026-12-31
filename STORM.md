@@ -1,5 +1,13 @@
 # Thunderwatch SA development notes
 
+## Hybrid map
+
+The Radar tab starts in Auto. It checks the selected point, not the map viewport. A 4×4 pixel neighbourhood must be transparent on the [RainViewer coverage mask](https://www.rainviewer.com/api/weather-maps-api.html). A valid latest frame within 20 minutes and a decodable local tile are required. A mask indicates nominal coverage only. A transparent rain tile inside coverage does not prove clear weather. Tracking and playback remain radar-only.
+
+Without usable radar, hybrid.js reads the advertised times from [EUMETView WMS](https://view.eumetsat.int/geoserver/wms?service=WMS&request=GetCapabilities). The first choice is H SAF H60B satellite precipitation estimates, then Meteosat SEVIRI 10.8 µm infrared cloud imagery. The browser requests one timestamped regional EPSG:3857 image per layer (14–36°E, 20–37°S), with credit to EUMETSAT and H SAF. Images older than 75 minutes, future times, empty regional maps, timeouts and decode failures trigger fallback. A timestamp is the advertised layer time, not a guarantee of local pixel age. Images are snapshots, with no satellite-derived tracks or alerts.
+
+If both products fail, show the selected model grid for the current half hour, retrieved within 90 minutes. Otherwise report unknown conditions. Auto retries every five minutes while visible and idle. The mask and images cache in memory for 15 minutes, catalogues for four. Switching modes invalidates outstanding renders. The forecast and alert subscription systems run independently of map selection.
+
 ## Baseline audit
 
 Reviewed the eight tracked files at 369c22c. GitHub Pages serves a static Leaflet app with inline forecast and navigation logic. The verification file, sitemap, GoatCounter, donations, deep links, local storage keys, town catalogue, public topics, workflow schedule and alert JSON paths remain in place. The scheduled Python job checks 151 grid points for 33 towns. GitHub Actions can run late. The existing workflow commits state after sending, so failed state pushes can still produce duplicate alerts. No previous upgrade archive was located.

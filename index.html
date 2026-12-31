@@ -221,6 +221,13 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
 .leaflet-top{top:calc(env(safe-area-inset-top,0px) + 92px)}
 .credit{display:inline-block;margin:6px 0 0;padding:3px 10px;font:600 12px/1.4 var(--cond);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 8px rgba(10,20,35,.15)}
 @media (prefers-reduced-motion: reduce){.arrow svg{transition:none}}
+.feedhead,.feedrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.feedhead{font-size:14px;border-left:4px solid #289caa;padding-left:9px}
+.feedhead small{color:var(--muted)}
+.feedrow select{flex:1;min-width:0}
+#radarBits .foot{font-size:12px;margin-top:6px}
+#feed[data-source="satellite"]::after{content:"";display:inline-block;margin-left:7px;width:42px;height:8px;border-radius:6px;background:linear-gradient(90deg,#fffec2,#60ceca,#13478b)}
+#slider[hidden],#play[hidden]{display:none}
 </style>
 <script data-goatcounter="https://thunderwatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -261,7 +268,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
   <div class="seg three" role="tablist" id="modes">
     <button role="tab" data-mode="forecast" aria-selected="true">My area, 24 h</button>
     <button role="tab" data-mode="national" aria-selected="false">South Africa</button>
-    <button role="tab" data-mode="radar" aria-selected="false">Radar, 2 h</button>
+    <button role="tab" data-mode="radar" aria-selected="false">Radar + satellite</button>
   </div>
   <div class="seg three" role="tablist" id="layers">
     <button role="tab" data-layer="thunder" aria-selected="true">Thunder</button>
@@ -333,11 +340,24 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
     <p class="foot">The South Africa view uses a coarser grid (points about 110 km apart) than My area. Tap a town, or tap the map and choose “Check weather here”, for 30-minute detail. Radar coverage over South Africa is patchy; see the Radar view.</p>
   </div>
   <div id="radarBits" hidden>
+    <div class="feedhead" role="status"><strong id="feed"></strong><small id="age"></small></div>
+    <div class="feedrow">
+      <select class="btn" id="feedChoice" aria-label="Map data source">
+        <option value="auto">Auto · radar first</option>
+        <option value="satellite">Satellite rain</option>
+        <option value="cloud">Infrared clouds</option>
+        <option value="forecast">Forecast rain</option>
+      </select>
+      <button class="btn" id="feedRetry">Refresh</button>
+    </div>
+    <p class="foot" id="radarNote"></p>
+    <p class="foot" id="satCredit" hidden>© EUMETSAT · H SAF / Meteosat via <a href="https://view.eumetsat.int/">EUMETView</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <div id="radarTools" hidden>
     <div class="radarkey"></div>
     <div class="radarkeylab"><span>Light rain</span><span>Heavy rain</span><span>Hail possible</span></div>
-    <p class="foot" id="radarNote"></p>
     <label><input type="checkbox" id="tracking"> Track nearby radar echoes</label>
     <div class="agree" id="tracks" aria-live="polite"></div>
+    </div>
     <a class="foot" href="https://www.rainviewer.com/">Weather data by RainViewer</a>
   </div>
 
@@ -366,7 +386,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
       <h3>South Africa view and alerts</h3>
       <p>The South Africa view checks about 150 points roughly 110 km apart across the country, and the free storm alerts use the same grid every 30 minutes for 33 towns in all nine provinces. Because the grid is coarse, alerts describe the area around a town, not a single street. To limit false alarms, alerts go out only for Extreme risk, or Very high risk where a model also forecasts thunder.</p>
       <h3>Radar</h3>
-      <p>The radar view shows observed rain from RainViewer for the last two hours. Coverage over South Africa has gaps, and an empty area on the radar is not proof of dry weather.</p>
+      <p>Auto checks local RainViewer coverage, then tries satellite rain estimates, infrared clouds and finally the model rain forecast. Satellite images cover southern Africa and can lag by up to 75 minutes. Tracking requires radar. Coverage over South Africa has gaps, and an empty area on the radar is not proof of dry weather.</p>
       <h3>Limitations</h3>
       <p>Thunderstorms are small and fast-changing, and global models cannot place them exactly. Treat Thunderwatch as an early read, and use official warnings for decisions about safety.</p>
     </section>
@@ -388,7 +408,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
     </section>
 
     <section data-page="privacy" hidden>
-      <p>Turning on echo tracking requests three recent RainViewer images centred on your selected coordinates rounded to three decimal places. The browser analyses them locally.</p>
+      <p>The radar view checks RainViewer coverage using your selected coordinates rounded to three decimal places. Satellite imagery uses a fixed regional map. Turning on echo tracking requests three recent RainViewer images centred on your selected coordinates rounded to three decimal places. The browser analyses them locally.</p>
       <p>Thunderwatch has no accounts, sets no cookies and does not sell or share personal information.</p>
       <h3>Location</h3>
       <p>If you tap the location button, your browser asks permission first. Your approximate coordinates are then sent to the weather services listed under Data sources to fetch your forecast. Thunderwatch does not store them. Place names you type are sent to Open-Meteo’s place search.</p>
@@ -474,6 +494,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="hybrid.js"></script>
 <script src="storm.js"></script>
 <script>
 (() => {
@@ -919,8 +940,7 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
       html:`<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="transform:rotate(${bearingDeg}deg)"><path d="M12 2L19 21l-7-4.5L5 21z" fill="${color}" fill-opacity="${opacity}"/></svg>`});
   }
 
-  function drawCells(pts, s, dl, dn, mid){
-    const L_ = state.layer;
+  function drawCells(pts, s, dl, dn, mid, L_ = state.layer){
     cellLayer.clearLayers(); arrowLayer.clearLayers();
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
     const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
@@ -1062,50 +1082,117 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
     }catch{if(id===scanId) box.textContent='Tracking unavailable. Check frame spacing or radar access. Storms remain possible.'}
   }
   $('tracking').onchange=scan;
-  setInterval(()=>{if(state.mode==='radar'&&!document.hidden){radarAgeNote();if(Date.now()/1000-state.radar.frames[state.radar.idx]?.time>1200) scan()}},60000);
-  async function loadRadar(force){
-    const R = state.radar;
-    if (R.loaded && !force && Date.now() - R.fetchedAt < 5*60e3) return true;
-    try{
-      const j = await fetchJSON('https://api.rainviewer.com/public/weather-maps.json', {timeout:10000});
-      const frames = [...(j.radar?.past || []), ...((j.radar?.nowcast) || []).map(f => ({...f, nowcast:true}))];
-      if (!frames.length) throw new Error('no frames');
-      hideRadar();
-      R.host = j.host; R.frames = frames;
-      R.layers = frames.map(f => L.tileLayer(`${R.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, {opacity:0, maxNativeZoom:7, maxZoom:12, zIndex:5, attribution:'Radar © RainViewer'}));
-      R.idx = frames.filter(f => !f.nowcast).length - 1;
-      R.loaded = true; R.fetchedAt = Date.now(); R.note = '';
-      return true;
-    } catch(e){
-      if (R.loaded){ R.note = 'Radar refresh failed; showing older frames.'; return true; }
-      $('radarNote').textContent = 'Radar service didn’t respond, so no radar can be shown. This does not mean there is no rain. Use the forecast view, or try again shortly.';
-      return false;
-    }
+  let cycle=0, source='', overlay=null, objectURL='', observedAt=0;
+  const radarState=state.radar;
+  function hideRadar(){
+    cycle++; scanId++; tracks.clearLayers(); $('tracks').replaceChildren();
+    radarState.layers.forEach(ly=>ly.remove());
+    radarState.layers=[]; radarState.frames=[];
+    if(overlay) overlay.remove();
+    if(objectURL) URL.revokeObjectURL(objectURL);
+    objectURL='';overlay=null;source='';observedAt=0;
+    $('slider').disabled=$('play').disabled=false;
+    $('slider').hidden=$('play').hidden=false;
   }
-  function radarAgeNote(){
-    const R = state.radar, last = R.frames.filter(f => !f.nowcast).pop();
-    const age = last ? Math.round((Date.now()/1000 - last.time)/60) : null;
-    $('radarNote').textContent = [
-      age == null ? '' : age > 30 ? `Latest radar frame is ${age} minutes old and may be out of date.` : `Latest radar frame is ${age} minutes old.`,
-      'Observed rain radar where coverage exists; some regions have gaps, and gaps are not the same as dry weather.', R.note || ''
-    ].filter(Boolean).join(' ');
+  function displaySource(kind,label,note,time){
+    source=kind;observedAt=time;
+    $('feed').textContent=label;
+    $('feed').dataset.source=kind;
+    $('radarNote').textContent=note;
+    $('radarTools').hidden=kind!=='radar';
+    $('satCredit').hidden=!['satellite','cloud'].includes(kind);
+    $('slider').disabled=$('play').disabled=kind!=='radar';
+    $('slider').hidden=$('play').hidden=kind!=='radar';
+    $('time').textContent=time?fmt(time):'—';
+    stamp();
+  }
+  function stamp(){
+    if(!observedAt){$('age').textContent='';return}
+    const age=Math.max(0,Math.round((Date.now()/1000-observedAt)/60));
+    $('age').textContent=source==='forecast'?'Forecast from '+fmt(observedAt):'Latest frame · '+age+' min old';
   }
   function renderRadar(){
-    const R = state.radar;
-    R.layers.forEach((ly,i) => {
-      if(i===R.idx){ if(!map.hasLayer(ly)) ly.addTo(map); ly.setOpacity(.78); }
-      else if(map.hasLayer(ly)) map.removeLayer(ly);
+    if(source!=='radar') return;
+    const R=radarState;
+    R.layers.forEach((ly,i)=>{
+      if(i===R.idx){if(!map.hasLayer(ly)) ly.addTo(map)}
+      else ly.remove();
     });
     scan();
-    const f = R.frames[R.idx], lastPast = R.frames.filter(x=>!x.nowcast).length-1;
-    if (f) $('time').innerHTML = `${fmt(f.time)}<small>${f.nowcast ? 'Projected' : (R.idx === lastPast ? 'Latest' : 'Past')}</small>`;
-    radarAgeNote();
+    const f=R.frames[R.idx];
+    if(f) $('time').innerHTML=fmt(f.time)+'<small>'+(R.idx===R.frames.length-1?'Latest':'Past')+'</small>';
   }
-  function hideRadar(){ scanId++; tracks.clearLayers(); $("tracks").replaceChildren(); state.radar.layers.forEach(ly => map.hasLayer(ly) && map.removeLayer(ly)); }
-  setInterval(async () => {
-    if (state.mode !== 'radar' || document.hidden || state.timer) return;
-    if (await loadRadar(true) && state.mode === 'radar'){ $('slider').max = state.radar.frames.length - 1; $('slider').value = state.radar.idx; renderRadar(); }
-  }, 5*60e3);
+  async function refreshHybrid(skipRadar=false){
+    if(state.mode!=='radar') return;
+    stop();hideRadar();cellLayer.remove();arrowLayer.remove();
+    const id=cycle,c=state.center, choice=$('feedChoice').value;
+    const active=()=>id===cycle&&state.mode==='radar';
+    let reason=skipRadar?'Radar tiles failed. ':'';
+    displaySource('loading','Checking coverage…','Checking imagery for the selected location.',0);
+    if(choice==='auto'&&!skipRadar){
+      try{
+        const {host,frames}=await Hybrid.radar(c);
+        if(!active()) return;
+        const R=radarState;
+        R.frames=frames;R.host=host;R.idx=frames.length-1;
+        R.layers=frames.map(f=>{
+          const layer=L.tileLayer(host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',
+            {opacity:.78,maxNativeZoom:7,maxZoom:12,zIndex:5,attribution:'Radar © RainViewer'});
+          let loaded=0,failed=0;
+          layer.on('tileload',()=>loaded++).on('tileerror',()=>failed++).on('load',()=>{
+            if(active()&&R.layers[R.idx]===layer&&failed&&!loaded) refreshHybrid(true);
+            loaded=failed=0;
+          });
+          return layer;
+        });
+        $('slider').max=R.idx;$('slider').value=R.idx;
+        displaySource('radar','Radar · observed echoes','RainViewer reports coverage here. Local gaps remain possible.',frames.at(-1).time);
+        renderRadar();return;
+      }catch(e){reason=/^(No local radar|Radar timestamp)/.test(e.message)?e.message+' ':'Local radar unavailable or unverified. '}
+    }
+    if(!active()) return;
+    if(choice!=='forecast'){
+      displaySource('loading','Checking Meteosat…',reason+'Looking for recent satellite imagery.',0);
+      for(const cloud of choice==='cloud'?[true]:[false,true]){
+        try{
+          const sat=await Hybrid.satellite(c,cloud);
+          if(!active()) return;
+          objectURL=URL.createObjectURL(sat.blob);
+          overlay=L.imageOverlay(objectURL,sat.bounds,{opacity:cloud ? .57 : .82,interactive:false}).addTo(map);
+          displaySource(cloud?'cloud':'satellite',cloud?'Satellite · infrared clouds':'Satellite · estimated rain',
+            reason+(cloud?'Brighter areas generally show colder cloud tops. Clouds do not confirm rain.':
+            'Pale yellow to deep blue shows increasing estimated rain. Blank areas may lack data.')+
+            ' Radar tracking is off. Storms remain possible.',sat.time);
+          return;
+        }catch{
+          if(!active()) return;
+          reason+=cloud?'Cloud imagery unavailable or stale. ':'Satellite rain unavailable or stale. ';
+        }
+      }
+    }
+    const i=state.times.findIndex(t=>t<=Date.now()/1000&&t+1800>Date.now()/1000);
+    if(i<0||!state.pts||Date.now()/1000-state.updatedAt>5400||!state.pts.some(p=>Number.isFinite(p.rain[i]))){
+      displaySource('none','No current map data',reason+'Conditions unknown. Check official warnings.',0);return;
+    }
+    drawCells(state.pts,i,STEP/2,state.stepLon/2,MID,'rain');
+    cellLayer.addTo(map);
+    const rain=state.pts[MID].rain[i];
+    displaySource('forecast','Forecast · model rain',reason+
+      SOURCES.find(s=>s.id===state.source).name+' · '+(rain==null?'Local estimate missing':num(rain,1)+' mm/h estimated here')+
+      '. Blue to purple indicates increasing forecast rain. Dashed cells lack data. No observations shown.',state.times[i]);
+  }
+  $('feedChoice').onchange=()=>refreshHybrid();
+  $('feedRetry').onclick=()=>refreshHybrid();
+  function checkAge(){
+    if(state.mode!=='radar'||document.hidden) return;
+    stamp();
+    const age=Date.now()/1000-observedAt;
+    if((source==='radar'&&age>1200)||(['cloud','satellite'].includes(source)&&age>4500)
+       ||(source==='forecast'&&age>=1800)) refreshHybrid();
+  }
+  document.addEventListener('visibilitychange',checkAge);
+  setInterval(checkAge,60000);
+  setInterval(()=>{if(!document.hidden&&!state.timer&&source!=='loading') refreshHybrid()},300000);
 
   // ---------- modes, layers, playback ----------
   // ---------- South Africa view ----------
@@ -1177,7 +1264,8 @@ tr.day td{font-weight:600;color:var(--muted);background:var(--bg);cursor:default
     const sl = $('slider');
     if (mode === 'radar'){
       cellLayer.remove(); arrowLayer.remove();
-      if (await loadRadar() && state.mode==='radar'){ sl.max = state.radar.frames.length - 1; sl.value = state.radar.idx; renderRadar(); }
+      if(prev==='national') focusMap(state.center.lat,state.center.lon,8);
+      await refreshHybrid();
       return;
     }
     hideRadar(); cellLayer.addTo(map); arrowLayer.addTo(map);
