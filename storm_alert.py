@@ -39,7 +39,7 @@ def level(r):
     return next((n for m, n in LEVELS if r >= m), "Minimal")
 
 
-def risk(code, cape, li, pp):
+def risk(code, cape, li, pp, cin=None):
     """Estimated thunderstorm potential 0..1 (heuristic, not a calibrated probability).
     Returns None when CAPE is missing, so a data gap is never treated as zero risk."""
     code_s = 0.92 if code in (96, 99) else 0.78 if code == 95 else 0
@@ -50,6 +50,8 @@ def risk(code, cape, li, pp):
     sp = 0.5 if pp is None else pp / 100
     showery = 0.2 if code in (80, 81, 82) else 0
     env = (0.45 * sc + 0.25 * sl) * (0.4 + 0.6 * sp) + 0.3 * sp * sc
+    if cin is not None and abs(cin) >= 100:
+        env *= 0.7
     return min(max(code_s, showery, env), 1)
 
 
@@ -88,7 +90,7 @@ def fetch(grid):
     q = {
         "latitude": ",".join(str(g[0]) for g in grid),
         "longitude": ",".join(str(g[1]) for g in grid),
-        "hourly": "weather_code,cape,lifted_index,precipitation_probability,wind_gusts_10m,"
+        "hourly": "weather_code,cape,convective_inhibition,lifted_index,precipitation_probability,wind_gusts_10m,"
                   "wind_speed_850hPa,wind_direction_850hPa,wind_speed_500hPa,wind_direction_500hPa",
         "forecast_hours": 3, "timeformat": "unixtime", "timezone": "Africa/Johannesburg", "wind_speed_unit": "kmh",
     }
@@ -116,7 +118,7 @@ def cells(grid, data, now):
         for i, t in enumerate(times):
             if t > now + WINDOW_H * 3600:
                 continue
-            r = risk(codes[i], capes[i], lis[i], pps[i])
+            r = risk(codes[i], capes[i], lis[i], pps[i], col("convective_inhibition")[i])
             hail = codes[i] in (96, 99)
             if r is None:
                 missing += 1
@@ -145,7 +147,7 @@ def assess_town(town, cs, now, hhmm):
         d = dist_km(c["pt"], here)
         if d <= OVER_KM:
             hits.append({"eta": c["t"], "c": c,
-                         "text": f"{level(c['r'])} thunderstorm risk over {town['name']} from about {hhmm(c['t'])} (forecast estimate)"})
+                         "text": f"{level(c['r'])} thunderstorm risk at a forecast point about {round(d)} km from {town['name']} from about {hhmm(c['t'])} (coarse model estimate)"})
             continue
         b, spd = c["drift"]
         if d > REACH_KM or spd < 8 or ang(b, bearing(c["pt"], here)) > 35:
@@ -153,11 +155,23 @@ def assess_town(town, cs, now, hhmm):
         eta = c["t"] + d / spd * 3600
         if eta - now <= WINDOW_H * 3600:
             frm = DIRS[round(bearing(here, c["pt"]) / 22.5) % 16]
-            hits.append({"eta": eta, "c": c,
+            hits.append({"eta": eta, "c": c, "direction": b,
                          "text": f"Forecast: {level(c['r']).lower()} thunderstorm risk area about {round(d)} km {frm} of {town['name']}, "
-                                 f"drifting your way at {round(spd)} km/h, could arrive around {hhmm(eta)} (model estimate, not a tracked storm)"})
+                                 f"drifting your way at {round(spd)} km/h. Possible arrival {hhmm(max(now, eta-1800))} to {hhmm(eta+1800)} (illustrative model range, not a tracked storm)"})
     hits.sort(key=lambda h: h["eta"])
     return hits
+
+
+def should_notify(st, now, lvl, direction, severe):
+    if not st or now - st["t"] >= COOLDOWN_H * 3600:
+        return True
+    if lvl == "Extreme" and st.get("level") != lvl:
+        return True
+    if severe and not st.get("severe", False):
+        return True
+    old = st.get("direction")
+    return (now - st["t"] >= 3600 and direction is not None and old is not None
+            and ang(old, direction) >= 45 and st.get("level") == lvl)
 
 
 def ping(topic, title, body, click, priority="urgent"):
@@ -165,9 +179,11 @@ def ping(topic, title, body, click, priority="urgent"):
     req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode(), headers=headers, method="POST")
     try:
         urllib.request.urlopen(req, timeout=20).read()
-        print("Pinged", topic, "|", title)
+        print("Pinged", title)
+        return True
     except Exception as e:
-        print("Ping failed", topic, e)
+        print("Ping failed", type(e).__name__)
+        return False
 
 
 def town_link(t):
@@ -198,7 +214,6 @@ def main():
         active = {}
     before = json.dumps(sorted(active.values(), key=lambda a: a["slug"]), sort_keys=True)
     active = {k: v for k, v in active.items() if v.get("until", 0) > now}   # drop expired alerts
-    rank = {"Very high": 1, "Extreme": 2}
     sent = 0
     for town in TOWNS:
         hits = assess_town(town, cs, now, hhmm)
@@ -215,18 +230,21 @@ def main():
         entry = {"slug": town["slug"], "name": town["name"], "province": town["province"], "lat": town["lat"], "lon": town["lon"],
                  "level": lvl, "title": title, "body": body, "issued": round(now), "until": until}
         st = state.get(town["slug"], {})
-        if st and now - st.get("t", 0) < COOLDOWN_H * 3600 and rank.get(lvl, 0) <= rank.get(st.get("level"), 0):
-            print(f"{town['name']}: already alerted ({st.get('level')}) recently; skipping.")
-            if town["slug"] in active:
-                active[town["slug"]]["until"] = max(active[town["slug"]]["until"], until)
-            else:
-                active[town["slug"]] = {**entry, "issued": round(st.get("t", now))}
+        direction = max(hits, key=lambda h: h["c"]["r"]).get("direction")
+        severe = g >= 90 or any(h["c"]["hail"] for h in hits)
+        if not should_notify(st, now, lvl, direction, severe):
+            active[town["slug"]] = {**entry, "issued": round(st["t"])}
             continue
-        ping(PUBLIC_PREFIX + town["slug"], title, body, town_link(town))
+        if st and now - st["t"] < COOLDOWN_H * 3600:
+            title = "Forecast update - " + title
+            entry["title"] = title
+        delivered = ping(PUBLIC_PREFIX + town["slug"], title, body, town_link(town))
         active[town["slug"]] = entry
+        if not delivered:
+            continue
         if TOPIC and owner and town["slug"] == owner["slug"]:
             ping(TOPIC, title, body, town_link(town))
-        state[town["slug"]] = {"t": now, "level": lvl}
+        state[town["slug"]] = {"t": now, "level": lvl, "direction": direction, "severe": severe}
         sent += 1
     print(f"Checked {len(TOWNS)} towns on {len(grid)} grid points; {sent} alert(s) sent.")
     os.makedirs("state", exist_ok=True)

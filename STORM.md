@@ -1,0 +1,33 @@
+# Thunderwatch SA development notes
+
+## Baseline audit
+
+Reviewed the eight tracked files at 369c22c. GitHub Pages serves a static Leaflet app with inline forecast and navigation logic. The verification file, sitemap, GoatCounter, donations, deep links, local storage keys, town catalogue, public topics, workflow schedule and alert JSON paths remain in place. The scheduled Python job checks 151 grid points for 33 towns. GitHub Actions can run late. The existing workflow commits state after sending, so failed state pushes can still produce duplicate alerts. No previous upgrade archive was located.
+
+## What the maps mean
+
+The radar tab loads only the displayed layer. Opting in requests three centred 256 px RainViewer tiles at zoom 7, with smoothing and snow colouring disabled. storm.js caches 12 decoded results. It uses [Universal Blue](https://www.rainviewer.com/api/color-schemes.html) exact opaque colours from 30 to 65 dBZ, with white treated as saturated. Unmatched pixels are ignored. Eight-connected groups need six pixels and cannot touch a tile edge. The local tangent approximation uses the centre Web Mercator resolution. The footprint spans roughly 270 km near Durban. Blank areas can reflect gaps, image changes or weak echoes.
+
+Three observed frames spaced 5–20 minutes apart are required. Neighbours inside 120 km/h times the interval plus 2 km must match uniquely in both directions. Multiple candidates and lost echoes are ambiguous. Reject large velocity jumps above 35 km/h. Below 8 km/h report little movement. Peak colour changes of 5 dBZ flag trends. The five prioritised echoes use constant velocity and a circular area approximation. Closest approach is clamped to the hour after the frame. Possible overlap samples each minute using the equivalent radius plus 3 km and widening by the larger of 10 km/h or the velocity change. All times refer to the frame. Windows may include elapsed minutes. No extrapolation from images older than 20 minutes at scan time. This envelope has no statistical coverage guarantee. Growth, decay, beam blockage, tile artefacts and terrain can invalidate it. Never use it to dispatch warnings.
+
+## Model screens
+
+The original ordinal thunder index combines CAPE, LI, precipitation probability and model codes. Removed the artificial conversion of rainfall amount to rain probability. A trial 0.7 multiplier on environmental score at absolute CIN of 100 J/kg or more can reduce alerts. Explicit thunder and hail codes retain their floors. Test false negatives before release. Model fields vary. Only best match requests the full local profile. Missing diagnostics remain unknown. Pressure-level shear uses vector difference from 10 m to 500 hPa, with variable depth above terrain.
+
+Trial flags use CAPE ≥1000 J/kg and LI below zero for instability, dew point ≥15°C and weaker inhibition for initiation, and shear ≥55 km/h with instability for organised storm potential. Thunder codes or instability flag lightning potential. Hail uses WMO codes 96/99. Gusts ≥90 km/h, rain ≥10 mm/h and rain ≥25 mm/h screen for wind, heavy rain and possible runoff triggers. Severe potential includes hail or thunder with strong gusts. Soil moisture, catchment, actual strikes and hail size are unavailable. These are uncalibrated screens. See [thunderstorm ingredients](https://www.weather.gov/spotterguide/ingredients) and [eastern South Africa diurnal cycle](https://journals.ametsoc.org/doi/full/10.1175/MWR-D-18-0184.1). Opposing zonal winds at two grid points show possible convergence only. KZN context is approximate. No resolved sea-breeze front, terrain lift or escarpment model.
+
+Agreement counts sources with usable thunder data. Three or more with at least 80% on one side of Moderate is broad agreement. First qualifying slots measure timing spread among positive sources. Best match overlaps other models. MET reports issue time. Open-Meteo shows retrieval time only. The 30-minute refresh does not guarantee recent model runs.
+
+## Notifications and verification
+
+The 1° alert grid uses forecast winds. Regional distances replace misleading overhead claims. The ±30 minute drift range is illustrative. A change of at least 45° between dominant forecast directions after one hour, a level escalation or new hail/damaging gust signal can bypass cooldown. Different grid points may dominate successive runs. There are no radar-triggered pushes. No live ntfy sends were tested. Keep [SAWS](https://www.weathersa.co.za/) as the official link pending licensed warning and lightning feeds.
+
+Run python verify.py < history.json with a JSON array of paired rows containing station, lead_hours, valid_hour (UTC ISO hour), observed_mm and forecast_mm (object keyed by model). Supply quality-controlled observations and archived forecasts issued before validity. Match hourly accumulation periods. One station and lead per run. Mean absolute error uses common models. Inverse (1 + MAE) candidate weights require 500 hours across 90 dates. These are provisional sampling gates. Require held-out seasonal testing against equal weights before any production use. No archive or observational truth was supplied.
+
+## Operations and release gates
+
+- [Open-Meteo terms](https://open-meteo.com/en/terms) require noncommercial free API use and CC BY 4.0 attribution. Stay below 600 calls/minute, 5,000/hour and 10,000/day. Check effective billing for multi-location and multi-variable requests. The job alone requests 7,248 point forecasts per day. Verify organisation eligibility, donation context and combined traffic before release.
+- [MET Norway](https://api.met.no/doc/TermsOfService) requires attribution, identification, caching through Expires and traffic below 20 requests/s. Browser calls rely on Referer and HTTP caching. Confirm production headers and aggregate load.
+- [RainViewer terms](https://www.rainviewer.com/api.html) describe personal/educational use and attribution. Confirm public operational and derived tracking rights before publishing. No service guarantee. No new paid dependency.
+- Local tests from repository root use node --test storm.test.js and python -B -m unittest. Install playwright-core and pngjs outside the served tree and make them resolvable to Node for node tests/browser.cjs with Chrome. This uses live weather APIs and a separate synthetic overlay. Analytics and ntfy are blocked in that test.
+- Tested Chrome at 1366×820 and 390×844, six live forecast rows, radar metadata and transparent imagery near Queensburgh. Two live alert points parsed. Synthetic motion rendered. No verified live cell track, calibration, full subscription round trip, physical device testing or operational release. Keep development isolated pending these checks.
