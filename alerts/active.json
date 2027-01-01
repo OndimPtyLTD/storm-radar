@@ -1,29 +1,53 @@
 {
- "updated": 1798797963,
+ "updated": 1798826772,
  "alerts": [
+  {
+   "slug": "johannesburg",
+   "name": "Johannesburg",
+   "province": "Gauteng",
+   "lat": -26.2,
+   "lon": 28.05,
+   "level": "Very high",
+   "title": "Johannesburg: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk at a forecast point about 50 km from Johannesburg from about 21:00 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798826772,
+   "until": 1798833600
+  },
+  {
+   "slug": "pretoria",
+   "name": "Pretoria",
+   "province": "Gauteng",
+   "lat": -25.75,
+   "lon": 28.19,
+   "level": "Very high",
+   "title": "Pretoria: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk at a forecast point about 42 km from Pretoria from about 21:00 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798826772,
+   "until": 1798833600
+  },
   {
    "slug": "vereeniging",
    "name": "Vereeniging",
    "province": "Gauteng",
    "lat": -26.67,
    "lon": 27.93,
-   "level": "Extreme",
-   "title": "Vereeniging: Extreme thunderstorm risk within 2 hours",
-   "body": "Extreme thunderstorm risk at a forecast point about 56 km from Vereeniging from about 13:00 (coarse model estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798797963,
-   "until": 1798804800
+   "level": "Very high",
+   "title": "Vereeniging: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk at a forecast point about 67 km from Vereeniging from about 20:06 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798826772,
+   "until": 1798833600
   },
   {
-   "slug": "newcastle",
-   "name": "Newcastle",
+   "slug": "pietermaritzburg",
+   "name": "Pietermaritzburg",
    "province": "KwaZulu-Natal",
-   "lat": -27.76,
-   "lon": 29.93,
+   "lat": -29.6,
+   "lon": 30.38,
    "level": "Very high",
-   "title": "Newcastle: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk at a forecast point about 62 km from Newcastle from about 12:06 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798797963,
-   "until": 1798801563
+   "title": "Pietermaritzburg: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk at a forecast point about 68 km from Pietermaritzburg from about 20:06 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798826772,
+   "until": 1798830372
   },
   {
    "slug": "mbombela",
@@ -31,11 +55,11 @@
    "province": "Mpumalanga",
    "lat": -25.47,
    "lon": 30.97,
-   "level": "Extreme",
-   "title": "Mbombela: Extreme thunderstorm risk within 2 hours",
-   "body": "Extreme thunderstorm risk at a forecast point about 75 km from Mbombela from about 12:06 (coarse model estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798797963,
-   "until": 1798804800
+   "level": "Very high",
+   "title": "Mbombela: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk at a forecast point about 75 km from Mbombela from about 20:06 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798826772,
+   "until": 1798837200
   },
   {
    "slug": "emalahleni",
@@ -45,9 +69,9 @@
    "lon": 29.23,
    "level": "Very high",
    "title": "Emalahleni: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk at a forecast point about 31 km from Emalahleni from about 14:00 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798797963,
-   "until": 1798808400
+   "body": "Very high thunderstorm risk at a forecast point about 74 km from Emalahleni from about 21:00 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798826772,
+   "until": 1798837200
   },
   {
    "slug": "ermelo",
@@ -55,23 +79,11 @@
    "province": "Mpumalanga",
    "lat": -26.53,
    "lon": 29.98,
-   "level": "Extreme",
-   "title": "Ermelo: Extreme thunderstorm risk within 2 hours",
-   "body": "Extreme thunderstorm risk at a forecast point about 78 km from Ermelo from about 12:06 (coarse model estimate). Hail possible. If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798797963,
-   "until": 1798808400
-  },
-  {
-   "slug": "rustenburg",
-   "name": "Rustenburg",
-   "province": "North West",
-   "lat": -25.67,
-   "lon": 27.24,
    "level": "Very high",
-   "title": "Rustenburg: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk at a forecast point about 79 km from Rustenburg from about 14:00 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798797963,
-   "until": 1798808400
+   "title": "Ermelo: Very high thunderstorm risk within 2 hours",
+   "body": "Very high thunderstorm risk at a forecast point about 78 km from Ermelo from about 20:06 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
+   "issued": 1798826772,
+   "until": 1798837200
   }
  ]
 }
