@@ -1,17 +1,4 @@
 {
- "updated": 1798846138,
- "alerts": [
-  {
-   "slug": "mbombela",
-   "name": "Mbombela",
-   "province": "Mpumalanga",
-   "lat": -25.47,
-   "lon": 30.97,
-   "level": "Very high",
-   "title": "Mbombela: Very high thunderstorm risk within 2 hours",
-   "body": "Very high thunderstorm risk at a forecast point about 79 km from Mbombela from about 01:28 (coarse model estimate). If you hear thunder, go indoors and stay away from floodwater. Follow SA Weather Service warnings.",
-   "issued": 1798846138,
-   "until": 1798849738
-  }
- ]
+ "updated": 1798861094,
+ "alerts": []
 }
